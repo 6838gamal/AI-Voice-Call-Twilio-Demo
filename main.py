@@ -1,15 +1,15 @@
+import os
 import uvicorn
-from app.api import app
-
 
 def main():
-    uvicorn.run(
-        app,
-        host="0.0.0.0",
-        port=8000,
-        reload=True
-    )
+    port = int(os.environ.get("PORT", 8000))
 
+    uvicorn.run(
+        "app.api:app",   # مهم جداً: import string
+        host="0.0.0.0",
+        port=port,
+        reload=False     # ممنوع في الإنتاج
+    )
 
 if __name__ == "__main__":
     main()
