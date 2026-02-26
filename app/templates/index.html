@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Call Interface</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="phone-container">
+
+    <div class="screen">
+
+        <div class="header">
+            <h2>AI Voice Assistant</h2>
+            <span id="callStatus">Idle</span>
+        </div>
+
+        <div class="number-display">
+            <input type="text" id="phoneInput" placeholder="+967XXXXXXXXX">
+        </div>
+
+        <div class="timer" id="timer">00:00</div>
+
+        <div class="controls">
+            <button class="call-btn" onclick="startCall()">📞</button>
+            <button class="end-btn" onclick="endCall()">⛔</button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let timerInterval;
+let seconds = 0;
+
+function startTimer(){
+    timerInterval = setInterval(() => {
+        seconds++;
+        let min = String(Math.floor(seconds / 60)).padStart(2, '0');
+        let sec = String(seconds % 60).padStart(2, '0');
+        document.getElementById("timer").innerText = min + ":" + sec;
+    }, 1000);
+}
+
+function stopTimer(){
+    clearInterval(timerInterval);
+    seconds = 0;
+    document.getElementById("timer").innerText = "00:00";
+}
+
+async function startCall(){
+    let phone = document.getElementById("phoneInput").value;
+
+    document.getElementById("callStatus").innerText = "Calling...";
+    
+    const formData = new FormData();
+    formData.append("phone", phone);
+
+    const res = await fetch("/start-call", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+
+    document.getElementById("callStatus").innerText = "In Call";
+    startTimer();
+}
+
+async function endCall(){
+    await fetch("/end-call", { method: "POST" });
+    document.getElementById("callStatus").innerText = "Call Ended";
+    stopTimer();
+}
+
+</script>
+
+</body>
+</html>
